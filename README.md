@@ -81,3 +81,8 @@ OpenAI (`--dienst openai`), dan zonder eigen stem.
 | `scripts/maak_podcast.py` | Fragmenten knippen, stem, bedje, bronvermelding en montage |
 
 Beide scripts gebruiken alleen de standaardbibliotheek van Python en kennen `--help`.
+
+## Licentie
+
+MIT, zie [LICENSE](LICENSE). Dat geldt voor de skill en de scripts, niet voor de fragmenten uit de
+uitzendingen: die blijven van de omroepen.
