@@ -1,13 +1,13 @@
 ---
 name: gisteren-gehoord
-description: Maakt een persoonlijke ochtendbriefing van wat er gisteren op de Nederlandse tv en radio is gezegd, in de talkshows (Eva, RENZE, Pauw & De Wit, Sven op 1, Buitenhof, WNL op Zondag) en in Nieuwsuur, gekozen op de onderwerpen die de gebruiker wil volgen, plus de scherpe, grappige of pijnlijke momenten waar iedereen het bij het koffiezetapparaat over heeft. Kan er een podcast van een paar minuten van monteren met die momenten als geluidsfragment, aan elkaar gepraat door de eigen ElevenLabs-stem van de gebruiker. Gebruik deze skill bij elke vraag als "wat was er gisteren op tv", "wat heb ik gemist bij de talkshows", "maak mijn ochtendbriefing", "wat zeiden ze bij Eva / Pauw & De Wit / RENZE / Nieuwsuur over …", "wie zat er gisteren aan tafel", "wat was het moment van gisteravond", "maak een podcast / audio-samenvatting van gisteren", of als iemand zijn onderwerpen, programma's of stem wil instellen of dit elke ochtend wil krijgen, ook als het woord briefing niet valt.
+description: Maakt een persoonlijke ochtendbriefing van wat er gisteren op de Nederlandse tv en radio is gezegd, in de talkshows (Eva, RENZE, Pauw & De Wit, Sven op 1, Buitenhof, WNL op Zondag) en in Nieuwsuur, gekozen op de onderwerpen die de gebruiker wil volgen, plus de scherpe, grappige of pijnlijke momenten waar iedereen het bij het koffiezetapparaat over heeft. Kan er een podcast van een minuut of tien van monteren met die momenten als geluidsfragment, aan elkaar gepraat door de eigen ElevenLabs-stem van de gebruiker. Gebruik deze skill bij elke vraag als "wat was er gisteren op tv", "wat heb ik gemist bij de talkshows", "maak mijn ochtendbriefing", "wat zeiden ze bij Eva / Pauw & De Wit / RENZE / Nieuwsuur over …", "wie zat er gisteren aan tafel", "wat was het moment van gisteravond", "maak een podcast / audio-samenvatting van gisteren", of als iemand zijn onderwerpen, programma's of stem wil instellen of dit elke ochtend wil krijgen, ook als het woord briefing niet valt.
 compatibility: Python 3.9+ en internettoegang (bubbel.jeroenwollaars.nl). Voor de podcast ook ffmpeg en een sleutel van ElevenLabs (eigen stem) of OpenAI.
 ---
 
 # Gisteren gehoord
 
 Twee dingen, in deze volgorde: een geschreven briefing van wat er gisteren in de talkshows en in
-Nieuwsuur gezegd is, en als de gebruiker dat wil een podcast van een paar minuten met de hoogtepunten.
+Nieuwsuur gezegd is, en als de gebruiker dat wil een podcast van een minuut of tien met de hoogtepunten.
 
 De briefing heeft twee lagen, en beide horen erin:
 
@@ -44,7 +44,7 @@ dan mee zonder opnieuw te vragen. Bestaat het niet, dan is dit de eerste keer: z
   "stem_naam": "Mijn stem",
   "tempo": 1.12,
   "bedje": "/eigen/muziek.mp3",
-  "minuten": 6
+  "minuten": 10
 }
 ```
 
@@ -257,8 +257,8 @@ als daar een naam verkeerd gespeld is; het script zoekt er de tijden bij, op het
 zet het geluid gelijk bij uitgevers die wisselende reclame invoegen. `rond` (de tijd uit het
 transcript) is nodig als dezelfde woorden vaker vallen.
 
-**Opbouw.** Richtlengte: wat in de voorkeuren staat, anders vijf tot acht minuten, met acht tot
-veertien fragmenten. Twee derde of meer is fragment: de luisteraar komt voor de stemmen van gisteren,
+**Opbouw.** Richtlengte: wat in de voorkeuren staat, anders een minuut of tien, met twaalf tot
+achttien fragmenten. Twee derde of meer is fragment: de luisteraar komt voor de stemmen van gisteren,
 de verteller brengt hem er alleen naartoe.
 
 1. Opening: dag, en in één adem het sterkste moment als voorproefje ("…en bij RENZE liep het uit de

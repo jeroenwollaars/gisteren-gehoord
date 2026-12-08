@@ -1,7 +1,7 @@
 # Gisteren gehoord
 
 Een skill voor Claude die elke ochtend vertelt wat er gisteren in de Nederlandse talkshows en in
-Nieuwsuur gezegd is, en er een podcast van een paar minuten van maakt.
+Nieuwsuur gezegd is, en er een podcast van een minuut of tien van maakt.
 
 - **Briefing op jouw onderwerpen.** Je kiest wat je wilt volgen; de skill zet naast elkaar wat er aan
   welke tafel over gezegd is, met bij elke uitspraak een link naar het moment in de uitzending.
