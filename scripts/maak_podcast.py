@@ -56,7 +56,7 @@ MAP = Path(os.environ.get("TALKSHOW_MAP", Path.home() / ".config" / "gisteren-ge
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15"
 DIENSTEN = {
     "elevenlabs": {"naam": "ElevenLabs", "env": "ELEVENLABS_API_KEY", "waar": "elevenlabs.io → Developers → API Keys",
-                   "model": os.environ.get("ELEVENLABS_MODEL", "eleven_multilingual_v2")},
+                   "model": os.environ.get("ELEVENLABS_MODEL", "eleven_v4")},
     "openai": {"naam": "OpenAI", "env": "OPENAI_API_KEY", "waar": "platform.openai.com → API keys",
                "model": os.environ.get("OPENAI_TTS_MODEL", "gpt-4o-mini-tts")},
 }
