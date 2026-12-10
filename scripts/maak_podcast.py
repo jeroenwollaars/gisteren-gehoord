@@ -362,8 +362,13 @@ def spreek(tekst: str, dienst: str, stem: str | None, proef: bool, uit: Path, we
         bewaard.write_bytes(ruw.read_bytes())
     kaal_ = "silenceremove=start_periods=1:start_threshold=-55dB:start_silence=0.08"  # zacht genoeg voor een "'s"
     snel = f",atempo={rest:.3f}" if abs(rest - 1) > 0.01 else ""
+    # In twee stappen: met loudnorm in dezelfde keten als areverse loopt ffmpeg 7.1 bij sommige opnamen
+    # vast op "Assertion best_input >= 0 failed" (ffmpeg_filter.c).
+    geknipt = werk / f"stem-{nr}-geknipt.wav"
     ffmpeg("-i", str(ruw), "-ac", "1", "-ar", "44100",
-           "-af", f"{kaal_},areverse,{kaal_},areverse{snel},loudnorm=I=-16:TP=-1.5:LRA=11", str(uit))
+           "-af", f"{kaal_},areverse,{kaal_},areverse{snel}", "-c:a", "pcm_f32le", str(geknipt))
+    ffmpeg("-i", str(geknipt), "-ac", "1", "-ar", "44100", "-af", "loudnorm=I=-16:TP=-1.5:LRA=11", str(uit))
+    geknipt.unlink(missing_ok=True)
 
 
 def lengte(pad: Path) -> float:
