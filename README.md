@@ -42,7 +42,7 @@ Vraag het gewoon:
 > Wat zeiden ze bij Pauw & De Wit over ASML?
 
 De eerste keer vraagt de skill welke onderwerpen je wilt volgen. Daarna onthoudt hij dat, in
-`~/.config/gisteren-gehoord/voorkeuren.json`.
+`~/.config/gisteren-gehoord/voorkeuren.json` (of in de map van `TALKSHOW_MAP`, zie hieronder).
 
 ### De podcast instellen
 
@@ -57,6 +57,47 @@ python3 scripts/maak_podcast.py bedje       # laat één keer een muziekbedje ma
 De sleutel typ je in je eigen terminal; hij komt niet in het gesprek met Claude terecht en staat
 daarna alleen voor jou leesbaar in `~/.config/gisteren-gehoord/`. Zonder ElevenLabs kan het ook met
 OpenAI (`--dienst openai`), dan zonder eigen stem.
+
+**Rechten van de ElevenLabs-sleutel:** Text to Speech en Voices (lezen). Voor het bedje ook Music
+Generation; zit muziek niet in je abonnement, dan valt het script terug op Sound Effects.
+
+**Sleutel uit de ElevenLabs-CLI.** `npx @elevenlabs/cli onboard init` maakt een sleutel met de goede
+rechten en zet die als `ELEVENLABS_API_KEY=…` in een `.env`. Het script leest die regel als de `.env`
+in `~/.config/gisteren-gehoord/` staat of in de map van waaruit het draait. De volgorde is: de
+omgevingsvariabele, het eigen sleutelbestand, de `.env`.
+
+### In de Claude-app
+
+In de Claude-app draait Claude de scripts op de achtergrond, in een afgeschermde omgeving. Daar komen
+drie dingen bij kijken.
+
+**Toegestane adressen.** Het verkeer loopt via een lijst met toegestane adressen (Settings >
+Capabilities). Zet deze erop:
+
+| Adres | Waarvoor |
+|---|---|
+| `bubbel.jeroenwollaars.nl` | uitzendingen en transcripten |
+| `nu.jeroenwollaars.nl` | geluid van Nieuwsuur |
+| `podcast.npo.nl`, `entry.cdn.npoaudio.nl`, `*.npox.nl` | geluid van de NPO-programma's |
+| `traffic.omny.fm`, `*.tritondigital.com` | geluid van RENZE |
+| `api.elevenlabs.io` (of `api.openai.com`) | de stem en het bedje |
+
+Voor alleen de briefing volstaat het eerste adres. De adressen van de omroepen zijn doorverwijzingen
+die pas bij het knippen opduiken; meldt het script dat een adres geweigerd wordt, zet dat er dan bij.
+
+**De sleutel.** Er is geen terminalvenster waarin je kunt typen, dus `sleutel` kan daar niet om de
+sleutel vragen. Draai die opdracht zelf in Terminal.
+
+**Een gedeelde map.** Claude kan in de app niet bij `~/.config/gisteren-gehoord/`. Wijs met
+`TALKSHOW_MAP` een map aan die je wel met Claude deelt; sleutel, voorkeuren en bedje komen dan daar te
+staan. Gebruik dezelfde map in Terminal en in de app:
+
+```bash
+TALKSHOW_MAP=~/Documents/Claude/gisteren-gehoord python3 scripts/maak_podcast.py sleutel
+```
+
+Zeg daarna tegen Claude dat de instellingen in die map staan, of zet `TALKSHOW_MAP` in de omgeving van
+de app. Bedenk dat de sleutel dan in een map staat waar Claude bij kan.
 
 ## Goed om te weten
 

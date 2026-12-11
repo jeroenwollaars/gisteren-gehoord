@@ -23,7 +23,8 @@ Een fragment wijs je aan met de eerste en de laatste woorden zoals ze in het tra
 zoekt daar de tijden bij, op het woord nauwkeurig. `rond` (m:ss of seconden) is nodig als dezelfde woorden
 vaker vallen. Nodig: ffmpeg, en een sleutel van een stemdienst: ElevenLabs (eigen stem) of OpenAI.
 `sleutel` vraagt erom, controleert hem en bewaart hem in ~/.config/gisteren-gehoord/; een sleutel in
-de omgeving (ELEVENLABS_API_KEY, OPENAI_API_KEY) werkt ook.
+de omgeving (ELEVENLABS_API_KEY, OPENAI_API_KEY) werkt ook, net als die regel in een .env in die map of
+in de werkmap. Met TALKSHOW_MAP wijs je een andere map aan voor sleutel, voorkeuren en bedje.
 
 Onder de stem loopt een muziekbedje als er een is: ~/.config/gisteren-gehoord/bedje.mp3 (gemaakt met
 `bedje`), of een eigen bestand via "bedje" in de voorkeuren of het draaiboek. De fragmenten blijven
@@ -61,6 +62,7 @@ DIENSTEN = {
                "model": os.environ.get("OPENAI_TTS_MODEL", "gpt-4o-mini-tts")},
 }
 OPENAI_STEMMEN = ["alloy", "ash", "ballad", "coral", "echo", "fable", "nova", "onyx", "sage", "shimmer"]
+RUIMER = (0, 15, 30, 60)  # seconden geluid extra rond een fragment dat niet te vinden is, oplopend
 MAX_FRAGMENT_S = 75  # langer is geen hoogtepunt meer; knip het op of vat het samen
 # Uitgevers die bij elke download andere reclame invoegen: de tijden van het transcript kloppen dan niet
 # met het bestand dat je nu binnenhaalt, en het fragment moet op het geluid worden teruggezocht.
@@ -228,31 +230,77 @@ class Bron:
         self.klaar[eid] = (pad, ref, hier)
         return self.klaar[eid]
 
-    def knip(self, aflevering: dict, start: float, einde: float, uit: Path) -> str | None:
-        """Schrijft het fragment naar `uit`. Geeft een waarschuwing terug als het niet zeker goed zit."""
-        pad, ref, hier = self.haal(aflevering)
-        waarschuwing = None
-        if WISSELENDE_RECLAME.search(aflevering["luister"]):
-            schuif = verschuiving(ref, hier, start, einde) if ref and hier else None
-            if schuif is None:
-                waarschuwing = ("deze uitgever voegt wisselende reclame in en het fragment was niet op het geluid "
-                                "terug te vinden: het kan verschoven zijn, luister het na")
+    def meet(self, aflevering: dict, start: float, einde: float) -> float | None:
+        """De verschuiving van één fragment, gemeten op het geluid; None als het niet terug te vinden is.
+        Een kort fragment heeft te weinig vorm om zeker te zijn: dan helpt het geluid eromheen."""
+        _, ref, hier = self.haal(aflevering)
+        if not (ref and hier):
+            return None
+        for marge in RUIMER:
+            schuif = verschuiving(ref, hier, max(0, start - marge), einde + marge)
+            if schuif is not None:
+                return schuif
+        return None
+
+    def verschuivingen(self, fragmenten: list[dict]) -> list[tuple[float, str | None]]:
+        """Per fragment de verschuiving en zo nodig een waarschuwing. In twee gangen: eerst alles meten,
+        dan krijgt een fragment dat niet te vinden was de verschuiving van het dichtstbijzijnde fragment
+        uit dezelfde aflevering dat wel gevonden is (de reclame ervoor is dan meestal dezelfde)."""
+        wisselend = [bool(WISSELENDE_RECLAME.search(x["aflevering"]["luister"])) for x in fragmenten]
+        gemeten = [self.meet(x["aflevering"], x["start"], x["einde"]) if w else 0.0
+                   for x, w in zip(fragmenten, wisselend)]
+        uit = []
+        for x, w, schuif in zip(fragmenten, wisselend, gemeten):
+            if schuif is not None:
+                uit.append((schuif, None))
+                continue
+            buren = [(abs(y["start"] - x["start"]), g) for y, v, g in zip(fragmenten, wisselend, gemeten)
+                     if v and g is not None and y["aflevering"]["episode_id"] == x["aflevering"]["episode_id"]]
+            begin = "deze uitgever voegt wisselende reclame in en het fragment was niet op het geluid terug te vinden: "
+            if buren:
+                schuif = min(buren)[1]
+                uit.append((schuif, begin + f"verschuiving overgenomen van een ander fragment uit dezelfde uitzending "
+                                            f"({schuif:+.1f} s), luister het na".replace(".", ",")))
             else:
-                start, einde = start + schuif, einde + schuif
+                uit.append((0.0, begin + "het kan verschoven zijn, luister het na"))
+        return uit
+
+    def knip(self, aflevering: dict, start: float, einde: float, uit: Path, schuif: float = 0.0) -> None:
+        """Schrijft het fragment naar `uit`; `schuif` is de verschuiving uit `verschuivingen`."""
+        pad, _, _ = self.haal(aflevering)
+        start, einde = start + schuif, einde + schuif
         start = max(0, start - 0.3)   # de tijd van een woord ligt vaak net na zijn eerste klank
         duur = einde - start + 0.08
         ffmpeg("-ss", f"{start:.2f}", "-t", f"{duur:.2f}", "-i", str(pad), "-vn", "-ac", "1", "-ar", "44100",
                "-af", f"loudnorm=I=-17:TP=-1.5:LRA=11,afade=t=in:d=0.1,afade=t=out:st={max(duur - 0.18, 0):.2f}:d=0.18",
                str(uit))
-        return waarschuwing
 
 
 # ---------- stem ----------
 
+def uit_env_bestand(naam: str) -> str:
+    """Zoekt NAAM=waarde in een .env in de map van de skill-instellingen of in de werkmap. Zo'n bestand
+    schrijft bijvoorbeeld `npx @elevenlabs/cli onboard init`."""
+    for bestand in (MAP / ".env", Path.cwd() / ".env"):
+        try:
+            regels = bestand.read_text().splitlines()
+        except OSError:
+            continue
+        for regel in regels:
+            m = re.match(rf"\s*(?:export\s+)?{re.escape(naam)}\s*=\s*(.*)", regel)
+            if m:
+                waarde = m.group(1).split(" #")[0].strip().strip("'\"")
+                if waarde:
+                    return waarde
+    return ""
+
+
 def bewaarde(dienst: str) -> str:
-    k = os.environ.get(DIENSTEN[dienst]["env"], "").strip()
+    """De sleutel, in deze volgorde: de omgeving, het eigen sleutelbestand, een .env."""
+    naam = DIENSTEN[dienst]["env"]
+    k = os.environ.get(naam, "").strip()
     bestand = MAP / f"{dienst}-sleutel"
-    return k or (bestand.read_text().strip() if bestand.exists() else "")
+    return k or (bestand.read_text().strip() if bestand.exists() else "") or uit_env_bestand(naam)
 
 
 def vraag_sleutel(dienst: str) -> str:
@@ -270,9 +318,12 @@ def vraag_sleutel(dienst: str) -> str:
         else:
             roep(dienst, "/v1/models", sleutel_=k)
             print("De sleutel werkt.", file=sys.stderr)
-    except SystemExit:
-        stop("die sleutel wordt geweigerd; er is niets bewaard. Bij ElevenLabs moet de sleutel toegang hebben "
-             "tot Text to Speech en Voices (lezen).")
+    except SystemExit as e:  # roep() stopt met de melding van de dienst zelf; geef die door
+        reden = str(e.code).removeprefix("FOUT: ")
+        hint = (" Bij ElevenLabs moet de sleutel toegang hebben tot Text to Speech en Voices (lezen), en voor het "
+                "bedje ook tot Music Generation of Sound Effects."
+                if dienst == "elevenlabs" and "weigerde (40" in reden else "")
+        stop(f"de sleutel is niet bewaard. {reden}{hint}")
     MAP.mkdir(parents=True, exist_ok=True)
     bestand = MAP / f"{dienst}-sleutel"
     bestand.touch(mode=0o600)
@@ -290,7 +341,8 @@ def sleutel(dienst: str) -> str:
         return vraag_sleutel(dienst)
     stop(f"er is nog geen sleutel van {DIENSTEN[dienst]['naam']}. Laat de gebruiker in een eigen terminal "
          f"`python3 {Path(__file__).resolve()} sleutel --dienst {dienst}` draaien: het script vraagt er dan om en "
-         "bewaart hem. Hier kan het niet vragen, want er zit geen toetsenbord aan deze run.")
+         f"bewaart hem in {MAP}. Hier kan het niet vragen, want er zit geen toetsenbord aan deze run. Kan deze "
+         "run niet bij die map, zet dan in beide TALKSHOW_MAP op een map die wel gedeeld is.")
 
 
 def roep(dienst: str, pad: str, body: dict | None = None, sleutel_: str | None = None, zacht: bool = False) -> bytes | None:
@@ -583,6 +635,14 @@ def cmd_maak(args) -> None:
         bed = Bedje(bedbron, werk) if bedbron else None
         stilte = werk / "stilte.wav"   # met een bedje vult de muziek de adempauze; zonder is die stilte nodig
         ffmpeg("-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono", "-t", "0.12" if bed else "0.35", str(stilte))
+        # Eerst van alle fragmenten de verschuiving bepalen, dan pas knippen: een fragment dat niet op het
+        # geluid te vinden is, leent de verschuiving van een ander fragment uit dezelfde aflevering.
+        fragmenten = [(nr, x) for nr, x in enumerate(delen, 1) if x["soort"] != "stem"]
+        schuiven = {}
+        for (nr, x), (schuif, w) in zip(fragmenten, bron.verschuivingen([x for _, x in fragmenten])):
+            schuiven[nr] = schuif
+            if w:
+                waarschuwingen.append(f"deel {nr} ({x['aflevering']['podcast']}): {w}")
         for nr, x in enumerate(delen, 1):
             wav = werk / f"deel-{nr:03}.wav"
             if x["soort"] == "stem":
@@ -592,9 +652,7 @@ def cmd_maak(args) -> None:
                 if bed:
                     bed.onder(kaal_wav, wav, eerste=nr == 1, laatste=nr == len(delen))
             else:
-                w = bron.knip(x["aflevering"], x["start"], x["einde"], wav)
-                if w:
-                    waarschuwingen.append(f"deel {nr} ({x['aflevering']['podcast']}): {w}")
+                bron.knip(x["aflevering"], x["start"], x["einde"], wav, schuiven[nr])
             stukken += [wav, stilte]
             duur = lengte(wav)
             hoofdstukken.append({**x, "van": t, "tot": t + duur})

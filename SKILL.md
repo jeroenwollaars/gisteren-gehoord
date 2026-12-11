@@ -213,7 +213,13 @@ python3 /pad/naar/gisteren-gehoord/scripts/maak_podcast.py sleutel --dienst elev
 De sleutel wordt daar onzichtbaar getypt en komt zo niet in het gesprek terecht. Vraag er daarom niet
 om in de chat en lees de sleutelbestanden niet uit; plakt de gebruiker hem toch in het gesprek,
 verwijs dan naar de opdracht hierboven. Een sleutel in `ELEVENLABS_API_KEY` of `OPENAI_API_KEY` werkt
-ook.
+ook, net als die regel in een `.env` in de instellingenmap of de werkmap (lees die `.env` niet zelf).
+
+Draai je ergens waar je niet bij `~/.config/gisteren-gehoord/` kunt (de Claude-app), dan staan sleutel,
+voorkeuren en bedje in de map van `TALKSHOW_MAP`. Is die niet gezet en meldt het script dat er geen
+sleutel is, leg dan uit dat de gebruiker `sleutel` in Terminal draait met `TALKSHOW_MAP` op een map die
+hij met jou deelt, en geef die variabele daarna zelf bij elke aanroep mee. Weigert het netwerk een
+adres, verwijs dan naar de lijst met toegestane adressen in de README.
 
 Daarna: `python3 scripts/maak_podcast.py stemmen` toont de stemmen, eigen stemmen eerst. Laat de
 gebruiker één keer kiezen en bewaar `dienst`, `stem` en `stem_naam` in de voorkeuren. Maak geen
@@ -338,8 +344,13 @@ python3 scripts/maak_podcast.py maak draaiboek.json -o podcast.mp3
 lang); herstel het draaiboek tot het schoon doorloopt, en monteer dan pas, want inspreken kost tegoed
 bij de stemdienst (`controleer` toont het aantal tekens). Een tekst die al eens is ingesproken wordt
 twee weken bewaard: na een kleine wijziging opnieuw monteren kost alleen de gewijzigde teksten.
-`--tempo 1.2` maakt de stem voor één keer sneller, `--tempo 1` trager. Meldt `maak` "LET OP" bij een
-fragment, dan kon het geluid niet zeker worden gelijkgezet: geef dat door of haal het fragment eruit.
+`--tempo 1.2` maakt de stem voor één keer sneller, `--tempo 1` trager. Bij uitgevers met wisselende
+reclame (omny.fm, o.a. RENZE) zoekt `maak` elk fragment op het geluid terug, zo nodig met meer geluid
+eromheen. Meldt het daarna "LET OP" bij een fragment, dan zijn er twee gevallen. Staat er "verschuiving
+overgenomen van een ander fragment uit dezelfde uitzending", dan is het fragment zelf niet gevonden
+maar zit het vrijwel zeker goed: luister het na of geef de melding door. Staat er "het kan verschoven
+zijn", dan is in die uitzending geen enkel fragment gevonden en is op de transcripttijd geknipt:
+luister het na en haal het eruit als het niet klopt.
 
 Geef de gebruiker het mp3-bestand en de bronnenlijst (met een bestandstool als die er is) en de lengte. De podcast is
 bedoeld om zelf te beluisteren. Wil de gebruiker hem publiceren of doorsturen, zeg dan één keer dat de
