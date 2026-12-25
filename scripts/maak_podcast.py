@@ -123,8 +123,15 @@ def woorden(aflevering: dict) -> list[tuple[str, float, float]]:
                     uit.append([kaal(m.group()), a, b])
     # Een tijd per woord zegt waar het begint; het loopt tot het volgende, maar niet langer dan het woord
     # kan duren: wat erna klinkt en niet is uitgeschreven ("ja, precies") hoort er niet bij.
+    # Behoud wel het geïnterpoleerde woordeinde: de heuristiek mag dat niet inkorten.
     for w, volgende in zip(uit, uit[1:]):
-        w[2] = max(w[1] + 0.05, min(volgende[1], w[1] + 0.3 + 0.07 * len(w[0]))) if volgende[1] > w[1] else w[2]
+        if volgende[1] > w[1]:
+            w[2] = max(w[2], max(w[1] + 0.05,
+                       min(volgende[1], w[1] + 0.3 + 0.07 * len(w[0]))))
+    if uit:
+        # Het einde van de laatste passage kan naar beneden afgerond zijn.
+        laatste = uit[-1]
+        laatste[2] = max(laatste[2], laatste[1] + 0.3 + 0.07 * len(laatste[0]))
     return [tuple(w) for w in uit]
 
 
@@ -268,9 +275,15 @@ class Bron:
     def knip(self, aflevering: dict, start: float, einde: float, uit: Path, schuif: float = 0.0) -> None:
         """Schrijft het fragment naar `uit`; `schuif` is de verschuiving uit `verschuivingen`."""
         pad, _, _ = self.haal(aflevering)
+        # Laat de uitloop niet in het volgende, niet-geselecteerde woord vallen.
+        uitloop = 0.08
+        if aflevering.get("passages"):
+            volgende = [w[1] for w in woorden(aflevering) if w[1] >= einde - 1e-6]
+            if volgende:
+                uitloop = min(uitloop, max(0, (min(volgende) - einde) / 2))
         start, einde = start + schuif, einde + schuif
         start = max(0, start - 0.3)   # de tijd van een woord ligt vaak net na zijn eerste klank
-        duur = einde - start + 0.08
+        duur = einde - start + uitloop
         ffmpeg("-ss", f"{start:.2f}", "-t", f"{duur:.2f}", "-i", str(pad), "-vn", "-ac", "1", "-ar", "44100",
                "-af", f"loudnorm=I=-17:TP=-1.5:LRA=11,afade=t=in:d=0.1,afade=t=out:st={max(duur - 0.18, 0):.2f}:d=0.18",
                str(uit))
