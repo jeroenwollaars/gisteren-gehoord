@@ -348,7 +348,7 @@ twee weken bewaard: na een kleine wijziging opnieuw monteren kost alleen de gewi
 reclame (omny.fm, o.a. RENZE) zoekt `maak` elk fragment op het geluid terug, zo nodig met meer geluid
 eromheen. Meldt het daarna "LET OP" bij een fragment, dan zijn er twee gevallen. Staat er "verschuiving
 overgenomen van een ander fragment uit dezelfde uitzending", dan is het fragment zelf niet gevonden
-maar zit het vrijwel zeker goed: luister het na of geef de melding door. Staat er "het kan verschoven
+en is de verschuiving slechts een schatting: luister het fragment na voordat je het gebruikt. Staat er "het kan verschoven
 zijn", dan is in die uitzending geen enkel fragment gevonden en is op de transcripttijd geknipt:
 luister het na en haal het eruit als het niet klopt.
 
