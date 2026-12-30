@@ -246,7 +246,7 @@ slaat het over.
 
 ### Draaiboek
 
-Schrijf `draaiboek.json` in de map van die dag: tussenteksten en fragmenten om en om.
+Schrijf `draaiboek.json` in de map van die dag: korte tussenteksten en fragmenten. Binnen één gesprek kunnen fragmenten ook direct op elkaar aansluiten als de samenhang duidelijk blijft.
 
 ```json
 {"titel": "Gisteren gehoord: maandag 7 december",
@@ -301,11 +301,18 @@ droog, met een beetje plezier.
 - **Scherp.** Begin bij wat er op het spel staat of wat er schuurt, niet bij de aankondiging. "Stefan
   de Vries ontploft" in plaats van "en toen reageerde journalist Stefan de Vries daarop". Wie alleen
   de inleiding hoort, wil het fragment horen; verklap de clou niet.
-- **Voor ingewijden.** Naam en programma volstaan; een functie alleen als de luisteraar die nodig heeft
-  om het fragment te begrijpen. Liever een detail dat de liefhebber waardeert (de stemming is half
-  december, het was dezelfde zaal als Omtzigt) dan achtergrond die hij al kent.
-- **Wie hoor je.** Elk fragment krijgt een naam en een programma mee, want de luisteraar ziet niets.
-  Is niet zeker wie het is, zeg dan alleen het programma.
+- **Voor ingewijden.** Introduceer nieuwe stemmen en programma's beknopt; een functie alleen als die
+  nodig is voor begrip. Liever een inhoudelijk detail dan achtergrond die de luisteraar al kent.
+- **Eén doorlopend verhaal.** Schrijf niet voor elk fragment een nieuwe standaardaankondiging.
+  Introduceer een gast, presentator en programma één keer als ze in het verhaal komen. Blijf je bij
+  dezelfde uitzending of spreker, gebruik dan een inhoudelijke brug, "ook daar", "nog steeds",
+  "dezelfde tafel" of laat een tussentekst weg als de overgang vanzelf spreekt. Bij een terugkeer
+  kan "opnieuw Nieuwsuur" of "ook in Nieuwsuur" volstaan. Herhaal namen alleen als de luisteraar anders
+  de draad kwijtraakt. Verander de zinsbouw, lees de bronvermelding natuurlijk weg in het verhaal.
+  Is niet zeker wie spreekt, zeg dan alleen het programma.
+- **Luister naar de hele tekst.** Lees alle tussenteksten met de fragmenten in gedachten in één keer
+  achter elkaar voordat je ze laat inspreken. Schrap herhaalde namen, functies en programmavermeldingen
+  die geen nieuwe informatie geven; let op ritme en samenhang.
 - **Geen oordeel.** Het is de eigen stem van de gebruiker: scherp over wat er gebeurde, niet over wie
   er gelijk had. "Ontploft" mag, "slaat de plank mis" niet.
 - **Om te horen.** Getallen en afkortingen zoals je ze uitspreekt ("zeven december", "A S M L"), namen
@@ -316,15 +323,21 @@ Voorbeeld van de toon:
 
 > A S M L. De Match Act ligt half december in het Congres. F M E-voorzitter Theo Henrar wil bij Sven op
 > één een Europese tarievenmuur. Anders is dit het vooruitzicht.
+>
+> [fragment] En wat kost dat de Nederlandse industrie? [fragment]
+>
+> Ook in Nieuwsuur ging het over de gevolgen. [fragment] Nog steeds is er geen zekerheid over de timing.
 
 ### Bronvermelding
 
 Elk fragment krijgt zijn bron mee; dat is niet optioneel, want het is andermans werk dat je laat
 horen. Het hoeft niet op de voorgrond, en het meeste doet het script zelf:
 
-- **In de inleiding** noemt de stem het programma ("bij Eva", "zelfde tafel bij RENZE"). Dat schrijf
-  jij; `controleer` meldt met "LET OP" elk fragment waarvan de tekst ervoor het programma niet noemt.
-  Los die allemaal op.
+- **In het lopende verhaal** noemt de stem het programma bij de eerste introductie en bij een
+  wisseling van uitzending; aansluitende fragmenten uit dezelfde uitzending hoeven de naam niet
+  opnieuw te noemen. Gebruik natuurlijke overgangen. `controleer` meldt met "LET OP" wanneer de
+  introductie of overgang naar een andere uitzending niet duidelijk van een programmanaam is
+  voorzien. Los echte onduidelijkheid op, niet met mechanische herhaling.
 - **Aan het eind** spreekt de stem één zin uit met elk programma, de omroep en de dag. Die zin maakt
   het script en zet hem vóór de afscheidszin; schrijf hem niet zelf in het draaiboek.
 - **In het bestand** staat elk fragment als hoofdstuk (programma, omroep, datum, tijd in de
@@ -341,7 +354,7 @@ python3 scripts/maak_podcast.py maak draaiboek.json -o podcast.mp3
 ```
 
 `controleer` kost niets en zegt per fragment wat er mis is (woorden niet gevonden, valt vaker, te
-lang); herstel het draaiboek tot het schoon doorloopt, en monteer dan pas, want inspreken kost tegoed
+lang) en controleert de bron bij introducties en wisselingen; herstel echte onduidelijkheden en montagefouten, en monteer dan pas, want inspreken kost tegoed
 bij de stemdienst (`controleer` toont het aantal tekens). Een tekst die al eens is ingesproken wordt
 twee weken bewaard: na een kleine wijziging opnieuw monteren kost alleen de gewijzigde teksten.
 `--tempo 1.2` maakt de stem voor één keer sneller, `--tempo 1` trager. Bij uitgevers met wisselende

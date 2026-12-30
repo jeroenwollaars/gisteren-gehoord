@@ -576,15 +576,22 @@ def met_aftiteling(d: dict, delen: list[dict]) -> list[dict]:
 
 
 def ongenoemd(delen: list[dict]) -> list[str]:
-    """Fragmenten waarvan het programma niet valt in de tekst die eraan voorafgaat: de luisteraar weet dan
-    niet waar hij naar luistert."""
+    """Waarschuw bij een eerste fragment of wisseling van uitzending zonder herkenbare
+    bronintroductie. Binnen dezelfde uitzending blijft de bron uit de context duidelijk."""
     uit, vorige = [], ""
+    vorige_aflevering = None
     plat = lambda t: re.sub(r"[^a-z0-9é ]", "", t.lower().replace("&", "en"))  # noqa: E731
     for nr, x in enumerate(delen, 1):
         if x["soort"] == "stem":
-            vorige = plat(x["tekst"])
-        elif plat(gezegd(x["aflevering"]["podcast"])) not in vorige and plat(x["aflevering"]["podcast"]) not in vorige:
-            uit.append(f"deel {nr}: de tekst ervoor noemt het programma niet ({x['aflevering']['podcast']}).")
+            vorige = f"{vorige} {plat(x['tekst'])}".strip()
+            continue
+        a = x["aflevering"]
+        naam = a["podcast"]
+        if a["episode_id"] != vorige_aflevering:
+            if plat(gezegd(naam)) not in vorige and plat(naam) not in vorige:
+                uit.append(f"deel {nr}: introduceer het programma bij de wisseling van uitzending ({naam}).")
+        vorige_aflevering = a["episode_id"]
+        vorige = ""
     return uit
 
 
