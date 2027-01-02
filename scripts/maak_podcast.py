@@ -238,7 +238,22 @@ class Bron:
             return None
         for marge in RUIMER:
             schuif = verschuiving(ref, hier, max(0, start - marge), einde + marge)
-            if schuif is not None:
+            if schuif is None:
+                continue
+            if marge == 0:
+                return schuif
+            # Een goede match van de omgeving bewijst niet dat het fragment
+            # zelf klopt. Controleer het op precies de gevonden verschuiving.
+            a, b = int(start * HZ), int(einde * HZ)
+            j = a + round(schuif * HZ)
+            if a < 0 or b > len(ref) or b - a < 80 or j < 0 or j + b - a > len(hier):
+                continue
+            stuk, gevonden = ref[a:b], hier[j:j + b - a]
+            niveau_ref = sum(stuk) / len(stuk)
+            niveau_hier = sum(gevonden) / len(gevonden)
+            afstand = sum(abs((x - niveau_ref) - (y - niveau_hier))
+                          for x, y in zip(stuk, gevonden)) / len(stuk)
+            if afstand < 6:
                 return schuif
         return None
 
