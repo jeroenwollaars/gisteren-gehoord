@@ -113,14 +113,18 @@ def woorden(aflevering: dict) -> list[tuple[str, float, float]]:
     for p in aflevering["passages"]:
         tekst, marks = p["tekst"], p.get("marks") or [[0, p["start_s"]]]
         marks = [(int(pos), float(t)) for pos, t in marks] + [(len(tekst), float(p["eind_s"]))]
+        # Tijdmarkeringen kunnen midden in een woord vallen. Interpoleer
+        # eerst de tekentijden en splits de oorspronkelijke tekst één keer.
+        tijden = {}
         for (pos, t), (pos2, t2) in zip(marks, marks[1:]):
-            stuk = tekst[pos:pos2]
             t2 = max(t2, t)
-            for m in re.finditer(r"\S+", stuk):
-                a = t + (t2 - t) * m.start() / max(len(stuk), 1)
-                b = t + (t2 - t) * m.end() / max(len(stuk), 1)
-                if kaal(m.group()):
-                    uit.append([kaal(m.group()), a, b])
+            for i in range(pos, pos2):
+                tijden[i] = (t + (t2 - t) * (i - pos) / (pos2 - pos),
+                             t + (t2 - t) * (i + 1 - pos) / (pos2 - pos))
+        for m in re.finditer(r"\S+", tekst):
+            woord = kaal(m.group())
+            if woord and m.start() in tijden and m.end() - 1 in tijden:
+                uit.append([woord, tijden[m.start()][0], tijden[m.end() - 1][1]])
     # Een tijd per woord zegt waar het begint; het loopt tot het volgende, maar niet langer dan het woord
     # kan duren: wat erna klinkt en niet is uitgeschreven ("ja, precies") hoort er niet bij.
     for w, volgende in zip(uit, uit[1:]):
